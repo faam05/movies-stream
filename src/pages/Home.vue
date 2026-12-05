@@ -50,8 +50,8 @@ const carouselItems: CarouselItem[] = [
         <p class="mt-1 text-xs text-red-300/70">{{ error }}</p>
       </div>
     </div>
-
     <Hero v-else-if="!isPending && !isError && data" :item="data.movies.popular" />
+
     <CarouselHome
       v-if="!isPending && !isError && data"
       v-for="(movie, index) in carouselItems"

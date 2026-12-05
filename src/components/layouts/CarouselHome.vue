@@ -45,9 +45,9 @@ onBeforeUnmount(() => {
 
 <template>
   <section>
-    <div class="hidden sm:flex items-end">
+    <div class="flex items-end">
       <h2 class="text-lg font-semibold tracking-tight text-white sm:text-xl">{{ title }}</h2>
-      <div class="ml-auto space-x-2">
+      <div class="hidden sm:block ml-auto space-x-2">
         <Button
           :disabled="!canScrollPrev"
           @click="scrollPrev"
