@@ -63,11 +63,9 @@ function handleKeydown(event: KeyboardEvent) {
     'End',
   ];
 
-  // Izinkan shortcut umum seperti Ctrl/Cmd + A, C, V, X
   if (event.ctrlKey || event.metaKey) return;
   if (allowedControlKeys.includes(event.key)) return;
 
-  // Blokir karakter apa pun selain digit 0-9
   if (!/^\d$/.test(event.key)) {
     event.preventDefault();
   }

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { IconChevronLeft } from '@tabler/icons-vue';
 import { useQuery } from '@tanstack/vue-query';
-import { useRoute } from 'vue-router';
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
+import EpisodeNav from '@/components/layouts/EpisodeNav.vue';
 import Player from '@/components/layouts/Player.vue';
 import { fetcher } from '@/lib/fetcher';
 import { detailPath } from '@/lib/helper';
@@ -11,21 +13,22 @@ import type { BaseResponse } from '@/types/BaseResponse.type';
 import type { ServersResponse } from '@/types/Servers.type';
 
 const route = useRoute();
+const router = useRouter();
 
-const type = route.params.type as 'movie' | 'tv';
-const id = route.params.id as string;
-const s = route.query.s as string | undefined;
-const ep = route.query.ep as string | undefined;
-
-const queryParams = new URLSearchParams();
-if (type === 'tv') {
-  if (s) queryParams.append('s', s);
-  if (ep) queryParams.append('ep', ep);
-}
-queryParams.append('type', type);
-queryParams.append('id', id);
+const type = computed(() => route.params.type as 'movie' | 'tv');
+const id = computed(() => route.params.id as string);
+const s = computed(() => route.query.s as string | undefined);
+const ep = computed(() => route.query.ep as string | undefined);
 
 const fetchData = async () => {
+  const queryParams = new URLSearchParams();
+  if (type.value === 'tv') {
+    if (s.value) queryParams.append('s', s.value);
+    if (ep.value) queryParams.append('ep', ep.value);
+  }
+  queryParams.append('type', type.value);
+  queryParams.append('id', id.value);
+
   const { data, success }: BaseResponse<ServersResponse> = await fetcher(
     `${import.meta.env.VITE_BASE_URL}/servers?${queryParams.toString()}`,
   );
@@ -35,13 +38,24 @@ const fetchData = async () => {
 };
 
 const { isPending, isError, data, error } = useQuery({
-  queryKey: ['servers', route.params.type, route.params.id, route.query.s, route.query.ep],
+  queryKey: computed(() => ['servers', type.value, id.value, s.value, ep.value]),
   queryFn: fetchData,
 });
+
+const handleSelectEpisode = (seasonNumber: number, episodeNumber: number) => {
+  router.push({
+    name: 'watch',
+    params: { type: type.value, id: id.value },
+    query: {
+      s: String(seasonNumber),
+      ep: String(episodeNumber),
+    },
+  });
+};
 </script>
 
 <template>
-  <div class="container-page py-6">
+  <div class="container-page py-6" :key="`${type}-${id}-${s}-${ep}`">
     <RouterLink
       :to="detailPath(type, id)"
       class="mb-4 inline-flex items-center gap-1 text-sm text-zinc-400 transition-colors hover:text-white"
@@ -52,7 +66,7 @@ const { isPending, isError, data, error } = useQuery({
 
     <div :class="[{ 'grid gap-6 lg:grid-cols-3': type === 'tv' }]">
       <div :class="[{ 'min-w-0 lg:col-span-2': type === 'tv' }]">
-        <Player :key="`${type}-${id}-${s}-${ep}`" :item="data" />
+        <Player :key="`${type}-${id}-${s}-${ep}`" :item="data" :isPending="isPending" />
       </div>
 
       <aside v-if="type === 'tv'" class="min-w-0 lg:col-span-1">
@@ -67,11 +81,11 @@ const { isPending, isError, data, error } = useQuery({
             Daftar episode gagal dimuat: {{ error }}
           </p>
           <EpisodeNav
-            v-else
-            seasons="{seasons}"
-            season="{Number(s)}"
-            episode="{Number(ep)}"
-            onSelect="{selectEpisode}"
+            v-else-if="data && data.seasonsList && data.seasonsList.length"
+            :seasons="data.seasonsList"
+            :season="Number(s)"
+            :episode="Number(ep)"
+            @select="handleSelectEpisode"
           />
         </div>
       </aside>

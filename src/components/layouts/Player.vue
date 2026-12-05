@@ -1,16 +1,28 @@
 <script setup lang="ts">
 import { IconCheck } from '@tabler/icons-vue';
-import { ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Button } from '../ui/button';
 
 const { item, isPending } = defineProps(['isPending', 'item']);
 
-const currentPlayer = ref(item.servers[0]);
+const isLoading = computed(() => isPending || !item);
+
+const currentPlayer = ref(item?.servers?.[0] ?? null);
+
+watch(
+  () => item?.servers,
+  (servers) => {
+    if (!currentPlayer.value && servers?.length) {
+      currentPlayer.value = servers[0];
+    }
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
   <section class="space-y-4">
-    <h1 v-if="item.title" class="text-balance wrap-break-word text-xl font-bold text-white sm:text-2xl">
+    <h1 v-if="item?.title" class="text-balance wrap-break-word text-xl font-bold text-white sm:text-2xl">
       {{ item.title }}
     </h1>
 
@@ -26,11 +38,11 @@ const currentPlayer = ref(item.servers[0]);
         </span>
       </div>
 
-      <p v-if="isPending" class="text-sm text-zinc-500">Memuat server…</p>
-      <p v-else-if="item.servers.length === 0" class="text-sm text-zinc-500">Tidak ada server untuk judul ini.</p>
+      <p v-if="isLoading" class="text-sm text-zinc-500">Memuat server…</p>
+      <p v-else-if="item?.servers?.length === 0" class="text-sm text-zinc-500">Tidak ada server untuk judul ini.</p>
       <div v-else class="flex flex-wrap gap-2">
         <Button
-          v-for="sv in item.servers"
+          v-for="sv in item?.servers"
           :key="sv.server"
           :aria-pressed="currentPlayer?.server === sv.server"
           @click="currentPlayer = sv"
@@ -42,7 +54,7 @@ const currentPlayer = ref(item.servers[0]);
     </div>
 
     <div class="relative overflow-hidden rounded-xl border border-zinc-800 bg-black">
-      <div v-if="isPending" class="absolute inset-0 z-10 grid place-items-center bg-black/60 text-sm text-white">
+      <div v-if="isLoading" class="absolute inset-0 z-10 grid place-items-center bg-black/60 text-sm text-white">
         Memuat stream…
       </div>
       <div v-else-if="!currentPlayer" class="grid place-items-center text-sm text-zinc-500 aspect-video">
