@@ -36,7 +36,7 @@ const carouselItems: CarouselItem[] = [
 </script>
 
 <template>
-  <div class="space-y-4 py-4 max-w-7xl px-4 sm:px-6 lg:px-8">
+  <div class="space-y-4 py-4 max-w-7xl px-4 sm:px-6 lg:px-8 mx-auto">
     <div v-if="isPending">
       <div class="space-y-10" aria-busy="true" aria-live="polite">
         <div class="aspect-16/11 w-full animate-pulse rounded-2xl bg-zinc-800 sm:aspect-21/9" />
