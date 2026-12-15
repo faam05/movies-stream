@@ -9,8 +9,6 @@ import { fetcher } from '@/lib/fetcher';
 import type { BaseResponse } from '@/types/BaseResponse.type';
 import type { DiscoverResponse, HomeMovies, HomeResponse, HomeTv } from '@/types/Home.type';
 
-const PATH = '/discover/movie?with_origin_country=ID';
-
 const fetchData = async () => {
   const { data, success }: BaseResponse<HomeResponse> = await fetcher(`${import.meta.env.VITE_BASE_URL}/home`);
   if (!success) throw new Error('Failed to fetch data');
@@ -24,7 +22,9 @@ const { isPending, isError, data, error } = useQuery({
 });
 
 const fetchIndonesianMovies = async () => {
-  const { data, success }: BaseResponse<DiscoverResponse> = await fetcher(`${import.meta.env.VITE_BASE_URL}${PATH}`);
+  const { data, success }: BaseResponse<DiscoverResponse> = await fetcher(
+    `${import.meta.env.VITE_BASE_URL}/discover/movie?with_origin_country=ID`,
+  );
   if (!success) throw new Error('Failed to fetch data');
 
   return data.results.map((movie) => ({
