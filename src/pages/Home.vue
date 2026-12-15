@@ -7,7 +7,7 @@ import SkeletonHome from '@/components/layouts/SkeletonHome.vue';
 import { fetcher } from '@/lib/fetcher';
 
 import type { BaseResponse } from '@/types/BaseResponse.type';
-import type { HomeMovies, HomeResponse, HomeTv } from '@/types/Home.type';
+import type { DiscoverResponse, HomeMovies, HomeResponse, HomeTv } from '@/types/Home.type';
 
 const fetchData = async () => {
   const { data, success }: BaseResponse<HomeResponse> = await fetcher(`${import.meta.env.VITE_BASE_URL}/home`);
@@ -19,6 +19,24 @@ const fetchData = async () => {
 const { isPending, isError, data, error } = useQuery({
   queryKey: ['home'],
   queryFn: fetchData,
+});
+
+const fetchIndonesianMovies = async () => {
+  const { data, success }: BaseResponse<DiscoverResponse> = await fetcher(
+    `${import.meta.env.VITE_BASE_URL}/discover/movie?with_origin_country=ID`,
+  );
+  if (!success) throw new Error('Failed to fetch data');
+
+  return data.results.map((movie) => ({
+    ...movie,
+    type: 'movie',
+    poster: movie.poster_path && `https://image.tmdb.org/t/p/w500${movie.poster_path}`,
+  }));
+};
+
+const { data: indonesianMovies } = useQuery({
+  queryKey: ['indonesian-movies'],
+  queryFn: fetchIndonesianMovies,
 });
 
 type CarouselItem =
@@ -59,5 +77,7 @@ const carouselItems: CarouselItem[] = [
       :item="movie.group === 'movies' ? data.movies[movie.key] : data.tv[movie.key]"
       :title="movie.title"
     />
+
+    <CarouselHome v-if="indonesianMovies?.length" :item="indonesianMovies" title="Indonesian Movies" />
   </div>
 </template>
