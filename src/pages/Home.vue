@@ -25,7 +25,7 @@ const fetchIndonesianMovies = async () => {
   const { data, success }: BaseResponse<DiscoverResponse> = await fetcher(
     `${import.meta.env.VITE_BASE_URL}/discover/movie?with_origin_country=ID`,
   );
-  if (!success) throw new Error('Failed to fetch data');
+  if (!success || !data) throw new Error('Failed to fetch data');
 
   return data.results.map((movie) => ({
     ...movie,
